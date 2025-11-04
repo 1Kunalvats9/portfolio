@@ -1,39 +1,102 @@
-import Link from 'next/link';
-import { FaGithub, FaLinkedin, FaTwitter } from 'react-icons/fa'; // Example social icons
+"use client";
+import Link from "next/link";
+import Image from "next/image";
+import React, { useEffect, useRef } from "react";
+import { useGSAP } from "./GSAPProvider";
 
-function Footer() {
-  const currentYear = new Date().getFullYear();
+export default function Footer() {
+  const year = new Date().getFullYear();
+  const imgRef = useRef(null);
+  const containerRef = useRef(null);
+  const { gsap } = useGSAP();
+
+  useEffect(() => {
+    if (!imgRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        imgRef.current,
+        { y: 180, opacity: 0, scale: 0.9 }, // start much lower and slightly smaller
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1.08, // slightly scaled up for visual depth
+          duration: 1.8,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: containerRef.current || imgRef.current,
+            start: "top bottom", // when footer enters viewport
+            once: true,
+          },
+        }
+      );
+    });
+
+    return () => ctx.revert();
+  }, [gsap]);
 
   return (
-    <footer className="bg-[#000] bt-2 bt-white text-gray-300 py-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-center space-x-6 mb-4">
-          <Link href="https://github.com/1Kunalvats9" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="text-gray-300 hover:text-cyan-400 transition duration-300">
-            <FaGithub size={24} />
-          </Link>
-          <Link href="https://www.linkedin.com/in/kunal-vats-b67aa2309" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-gray-300 hover:text-cyan-400 transition duration-300">
-            <FaLinkedin size={24} />
-          </Link>
-          {/* Add more social media links as needed */}
+    <footer ref={containerRef} className="relative bg-black text-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 pt-16 pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+          <div className="md:col-span-7">
+            <h3 className="text-[#CDDC9C] text-xl md:text-2xl font-semibold leading-snug">
+              Do you have any questions or ideas for a website? Write to me — I will
+              advise you and help you implement your project.
+            </h3>
+            <div className="mt-6">
+              <Link
+                href="#contact"
+                className="text-[#CDDC9C] underline underline-offset-4 decoration-white/30 hover:decoration-[#CDDC9C] transition"
+              >
+                ↳ Discuss project
+              </Link>
+            </div>
+          </div>
+          <div className="md:col-span-5 flex md:justify-end gap-6 text-sm text-neutral-300">
+            <Link href="https://wa.me/917878117101" target="_blank" className="hover:text-white">
+              WhatsApp ↗
+            </Link>
+            <Link href="https://instagram.com/1kunal_vats9" target="_blank" className="hover:text-white">
+              Instagram ↗
+            </Link>
+            <Link
+              href="https://github.com/1Kunalvats9"
+              target="_blank"
+              className="hover:text-white"
+            >
+              GitHub ↗
+            </Link>
+          </div>
         </div>
-        <nav className="flex justify-center space-x-4 mb-4">
-          <Link href="/privacy" className="text-gray-300 hover:text-cyan-400 transition duration-300 text-sm">
-            Privacy Policy
+      </div>
+
+      {/* Animated image */}
+      <div
+        ref={imgRef}
+        className="relative w-full flex justify-center"
+        style={{ height: "56vh" }}
+      >
+        <Image
+          src="/footer-date.webp"
+          alt="footer graphic"
+          fill
+          priority
+          className="object-contain object-bottom opacity-100"
+        />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 pb-8 flex items-center justify-between text-xs text-neutral-400">
+        <div>© {year} Kunal Vats</div>
+        <div className="flex gap-6">
+          <Link href="#" className="hover:text-white">
+            Download brief
           </Link>
-          <Link href="/terms" className="text-gray-300 hover:text-cyan-400 transition duration-300 text-sm">
-            Terms of Service
+          <Link href="#" className="hover:text-white">
+            Privacy
           </Link>
-          {/* Add more navigation links as needed */}
-        </nav>
-        <div className="text-center text-sm text-gray-500 mt-4">
-          &copy; {currentYear} [Your Name]. All rights reserved.
-        </div>
-        <div className="text-center text-xs text-gray-600 mt-2">
-          Built with <Link href="https://nextjs.org" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">Next.js</Link>
         </div>
       </div>
     </footer>
   );
 }
-
-export default Footer;
